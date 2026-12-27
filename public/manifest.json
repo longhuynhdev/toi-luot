@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Tới Lượt — Trợ lý Phòng chờ",
+  "short_name": "Tới Lượt",
+  "version": "0.1.0",
+  "description": "Hiển thị vị trí & thời gian chờ (ETA) trên Tab, chống ngủ tab/máy và báo chuông khi sắp đến lượt vào học.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Tới Lượt — Cài đặt phòng chờ",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "permissions": [
+    "notifications",
+    "power",
+    "offscreen",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://binhdanhocvuso.gov.vn/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

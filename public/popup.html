@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tới Lượt</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="Tới Lượt" class="brand-icon" />
+        <div>
+          <h1>Tới Lượt</h1>
+          <p class="subtitle">Trợ lý phòng chờ học trực tuyến</p>
+        </div>
+      </div>
+      <span id="power-badge" class="badge badge-idle">Đang nghỉ</span>
+    </header>
+
+    <main>
+      <section id="queue-list" class="section"></section>
+
+      <section class="section settings-card">
+        <h2>Cài đặt thông báo &amp; giữ tab</h2>
+
+        <label class="row">
+          <span>🔊 Âm thanh chuông báo</span>
+          <input type="checkbox" id="sound-enabled" />
+        </label>
+
+        <label class="row">
+          <span>⏰ Báo sớm khi còn</span>
+          <select id="early-threshold">
+            <option value="0">Tắt báo sớm</option>
+            <option value="50">≤ 50 lượt</option>
+            <option value="150">≤ 150 lượt (Khuyên dùng)</option>
+            <option value="300">≤ 300 lượt</option>
+            <option value="500">≤ 500 lượt</option>
+          </select>
+        </label>
+
+        <label class="field-stack">
+          <span>⚡ Chế độ chống ngủ (Keep-Alive)</span>
+          <select id="keep-awake-mode">
+            <option value="system">Giữ máy &amp; mạng thức (màn hình vẫn tắt)</option>
+            <option value="display">Giữ sáng cả màn hình máy tính</option>
+            <option value="off">Chỉ giữ RAM tab Chrome</option>
+          </select>
+        </label>
+
+        <button type="button" id="btn-test-alert" class="btn-secondary">
+          🔔 Nghe thử chuông &amp; thông báo
+        </button>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Chỉ đọc số thứ tự phòng chờ • Không can thiệp bài học hay VNeID
+    </footer>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

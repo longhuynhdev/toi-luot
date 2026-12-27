@@ -1,0 +1,19 @@
+{
+  "name": "toi-luot",
+  "version": "0.1.0",
+  "description": "Trợ lý phòng chờ cho Bình dân học vụ số: hiện vị trí & ETA trên Tab, chống ngủ tab, báo chuông khi sắp tới lượt.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run scripts/build.ts --dev",
+    "watch": "bun run scripts/build.ts --dev --watch",
+    "build": "bun run scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "mock": "bun run scripts/mock-server.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/chrome": "latest",
+    "typescript": "^5.7.0"
+  }
+}
