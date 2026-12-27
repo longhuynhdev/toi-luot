@@ -12,17 +12,16 @@
         <img src="icons/icon48.png" alt="Tới Lượt" class="brand-icon" />
         <div>
           <h1>Tới Lượt</h1>
-          <p class="subtitle">Trợ lý phòng chờ học trực tuyến</p>
+          <p class="subtitle">Thông báo khi vào được binhdanhocvuso</p>
         </div>
       </div>
-      <span id="power-badge" class="badge badge-idle">Đang nghỉ</span>
     </header>
 
     <main>
       <section id="queue-list" class="section"></section>
 
       <section class="section settings-card">
-        <h2>Cài đặt thông báo &amp; giữ tab</h2>
+        <h2>Cài đặt</h2>
 
         <label class="row">
           <span>🔊 Âm thanh chuông báo</span>
@@ -41,9 +40,9 @@
         </label>
 
         <label class="field-stack">
-          <span>⚡ Chế độ chống ngủ (Keep-Alive)</span>
+          <span>⚡ Giữ máy không tự tắt (Sleep)</span>
           <select id="keep-awake-mode">
-            <option value="system">Giữ máy &amp; mạng thức (màn hình vẫn tắt)</option>
+            <option value="system" selected>Giữ máy &amp; mạng thức (màn hình vẫn có thể tắt)</option>
             <option value="display">Giữ sáng cả màn hình máy tính</option>
             <option value="off">Chỉ giữ RAM tab Chrome</option>
           </select>
@@ -56,7 +55,7 @@
     </main>
 
     <footer class="footer">
-      Chỉ đọc số thứ tự phòng chờ • Không can thiệp bài học hay VNeID
+      Tiện ích không can thiệp bài học hay đọc thông tin VNeID
     </footer>
 
     <script src="popup.js"></script>

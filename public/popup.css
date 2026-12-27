@@ -44,23 +44,6 @@ body {
   color: #64748b;
 }
 
-.badge {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 4px 8px;
-  border-radius: 999px;
-}
-
-.badge-active {
-  background: #dcfce7;
-  color: #15803d;
-}
-
-.badge-idle {
-  background: #f1f5f9;
-  color: #64748b;
-}
-
 main {
   padding: 12px 14px;
   display: flex;

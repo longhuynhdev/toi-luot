@@ -7,7 +7,6 @@ import type {
 } from "./types";
 
 const queueListEl = document.getElementById("queue-list") as HTMLElement;
-const powerBadgeEl = document.getElementById("power-badge") as HTMLElement;
 const soundCheckbox = document.getElementById("sound-enabled") as HTMLInputElement;
 const earlySelect = document.getElementById("early-threshold") as HTMLSelectElement;
 const keepAwakeSelect = document.getElementById("keep-awake-mode") as HTMLSelectElement;
@@ -19,23 +18,14 @@ function sendMessage<T = unknown>(msg: ExtensionMessage): Promise<T> {
   });
 }
 
-function renderActiveTabs(tabs: TabQueueState[], settings: UserSettings): void {
-  if (tabs.length > 0) {
-    powerBadgeEl.className = "badge badge-active";
-    powerBadgeEl.textContent =
-      settings.keepAwakeMode === "off" ? "Đang giữ Tab" : "Đang giữ thức";
-  } else {
-    powerBadgeEl.className = "badge badge-idle";
-    powerBadgeEl.textContent = "Đang nghỉ";
-  }
-
+function renderActiveTabs(tabs: TabQueueState[]): void {
   queueListEl.innerHTML = "";
 
   if (tabs.length === 0) {
     const empty = document.createElement("div");
     empty.className = "empty-box";
     empty.textContent =
-      "Chưa có tab nào đang xếp hàng. Hãy mở khóa học trên binhdanhocvuso.gov.vn — tiện ích sẽ tự kích hoạt khi gặp phòng chờ.";
+      "Chưa gặp phòng chờ nào. Hãy mở khóa học trên binhdanhocvuso.gov.vn — tiện ích sẽ tự kích hoạt khi gặp phòng chờ.";
     queueListEl.appendChild(empty);
     return;
   }
@@ -50,7 +40,7 @@ function renderActiveTabs(tabs: TabQueueState[], settings: UserSettings): void {
 
     const posEl = document.createElement("div");
     posEl.className = "queue-pos";
-    posEl.textContent = `Vị trí #${formatPosition(pos)}`;
+    posEl.textContent = `Vị trí hiện tại #${formatPosition(pos)}`;
 
     const track = document.createElement("div");
     track.className = "progress-track";
@@ -63,14 +53,14 @@ function renderActiveTabs(tabs: TabQueueState[], settings: UserSettings): void {
     metaEl.className = "queue-meta";
     const speedPart =
       tab.speedPerMinute !== null
-        ? `Tốc độ: ~${formatPosition(tab.speedPerMinute)} lượt/phút • `
+        ? ` - ~${formatPosition(tab.speedPerMinute)} lượt/phút`
         : "";
-    metaEl.textContent = `${speedPart}${formatLongEta(tab.etaSeconds)}`;
+    metaEl.textContent = `${formatLongEta(tab.etaSeconds)}${speedPart}`;
 
     const focusBtn = document.createElement("button");
     focusBtn.type = "button";
     focusBtn.className = "btn-focus-tab";
-    focusBtn.textContent = "Đi tới tab đang chờ →";
+    focusBtn.textContent = "Đi tới khóa học →";
     focusBtn.addEventListener("click", () => {
       void chrome.tabs.update(tab.tabId, { active: true });
     });
@@ -88,7 +78,7 @@ async function refreshStatus(): Promise<void> {
   earlySelect.value = String(status.settings.earlyAlertThreshold);
   keepAwakeSelect.value = status.settings.keepAwakeMode;
 
-  renderActiveTabs(status.activeTabs, status.settings);
+  renderActiveTabs(status.activeTabs);
 }
 
 async function pushSettingPatch(patch: Partial<UserSettings>): Promise<void> {

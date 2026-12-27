@@ -78,15 +78,17 @@ export function formatShortEta(etaSeconds: number | null): string {
   return mins > 0 ? `~${hours}g${mins}p` : `~${hours}g`;
 }
 
-/** Định dạng ETA đầy đủ cho Popup & Thông báo: "khoảng 42 phút", "khoảng 1 giờ 15 phút" */
+/** Định dạng ETA đầy đủ: "Còn khoảng 42 phút", "Còn khoảng 1 giờ 15 phút" */
 export function formatLongEta(etaSeconds: number | null): string {
-  if (etaSeconds === null) return "Đang đo tốc độ hàng chờ...";
-  if (etaSeconds < 60) return "Dưới 1 phút nữa";
+  if (etaSeconds === null) return "Đang tính thời gian chờ...";
+  if (etaSeconds < 60) return "Còn dưới 1 phút";
 
   const totalMinutes = Math.ceil(etaSeconds / 60);
-  if (totalMinutes < 60) return `Khoảng ${totalMinutes} phút`;
+  if (totalMinutes < 60) return `Còn khoảng ${totalMinutes} phút`;
 
   const hours = Math.floor(totalMinutes / 60);
   const mins = totalMinutes % 60;
-  return mins > 0 ? `Khoảng ${hours} giờ ${mins} phút` : `Khoảng ${hours} giờ`;
+  return mins > 0
+    ? `Còn khoảng ${hours} giờ ${mins} phút`
+    : `Còn khoảng ${hours} giờ`;
 }

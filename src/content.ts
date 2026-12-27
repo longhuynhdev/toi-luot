@@ -157,12 +157,12 @@ function renderFloatingWidget(
   const subEl = shadow.getElementById("tl-sub");
 
   if (mainEl) {
-    mainEl.textContent = `Tới Lượt đang giữ tab • Vị trí #${formatPosition(position)}`;
+    mainEl.textContent = `Vị trí hiện tại #${formatPosition(position)}`;
   }
   if (subEl) {
     const speedText =
-      speedPerMinute !== null ? `~${formatPosition(speedPerMinute)} lượt/phút • ` : "";
-    subEl.textContent = `${speedText}${formatLongEta(etaSeconds)}`;
+      speedPerMinute !== null ? ` - ~${formatPosition(speedPerMinute)} lượt/phút` : "";
+    subEl.textContent = `${formatLongEta(etaSeconds)}${speedText}`;
   }
 }
 

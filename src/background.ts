@@ -65,21 +65,28 @@ async function playAlertSound(kind: "early" | "ready"): Promise<void> {
   }
 }
 
-/** Bắn thông báo góc màn hình hệ điều hành (bấm vào sẽ nhảy thẳng tới tab khóa học) */
+/** Bắn thông báo góc màn hình hệ điều hành (bấm vào thông báo hoặc nút sẽ nhảy thẳng tới trang khóa học) */
 function showSystemNotification(
   notificationId: string,
   title: string,
   message: string,
-  requireInteraction: boolean
+  requireInteraction: boolean,
+  actionButtonTitle?: string
 ): void {
-  chrome.notifications.create(notificationId, {
+  const options: chrome.notifications.NotificationCreateOptions = {
     type: "basic",
     iconUrl: "icons/icon128.png",
     title,
     message,
     priority: 2,
     requireInteraction,
-  });
+  };
+
+  if (actionButtonTitle) {
+    options.buttons = [{ title: actionButtonTitle }];
+  }
+
+  chrome.notifications.create(notificationId, options);
 }
 
 /**
@@ -175,8 +182,8 @@ async function handlePositionUpdate(
     earlyAlertFired = true;
     showSystemNotification(
       `toi-luot-tab-${tabId}-early-${Date.now()}`,
-      `⏰ Sắp đến lượt vào học! (Còn #${formatPosition(position)})`,
-      `${formatLongEta(etaSeconds)}. Bấm vào thông báo này để mở ngay tab khóa học.`,
+      `⏰ Sắp tới lượt vào học! (Vị trí #${formatPosition(position)})`,
+      `${formatLongEta(etaSeconds)}. Bấm vào đây để mở tab khóa học.`,
       false
     );
     void playAlertSound("early");
@@ -202,7 +209,7 @@ async function handlePositionUpdate(
 }
 
 /** Xử lý khi trang không còn giao diện phòng chờ (đã vào được khóa học hoặc vào thẳng trang thường) */
-async function handleQueueCleared(tabId: number, url: string): Promise<void> {
+async function handleQueueCleared(tabId: number, _url: string): Promise<void> {
   const map = await getTabStateMap();
   const key = String(tabId);
   const prev = map[key];
@@ -222,9 +229,10 @@ async function handleQueueCleared(tabId: number, url: string): Promise<void> {
 
     showSystemNotification(
       `toi-luot-tab-${tabId}-ready-${Date.now()}`,
-      "🎉 Đã hết hàng đợi — Vào học ngay!",
-      `Tab khóa học của bạn đã mở thành công (${new URL(url).pathname}). Quay lại tương tác để tránh hết phiên nhé!`,
-      true
+      "🎉 Tới lượt rồi — Vào học ngay!",
+      "Khóa học đã mở! Bạn vào học ngay kẻo quá thời gian chờ bị xếp hàng lại nhé.",
+      true,
+      "Mở trang khóa học"
     );
     void playAlertSound("ready");
   }
@@ -291,8 +299,8 @@ chrome.runtime.onMessage.addListener(
     if (message.type === "TEST_ALERT") {
       showSystemNotification(
         `toi-luot-test-${Date.now()}`,
-        "🔔 Chuông thử nghiệm Tới Lượt",
-        "Thông báo hệ thống và loa của bạn đang hoạt động tốt! Yên tâm treo máy chờ đến lượt nhé.",
+        "🔔 Chuông báo hoạt động tốt!",
+        "Loa và thông báo đã sẵn sàng. Tới Lượt sẽ gọi bạn ngay khi đến lượt vào học.",
         false
       );
       void playAlertSound("ready");
@@ -317,8 +325,8 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   })();
 });
 
-// Khi người dùng bấm vào thông báo ở góc màn hình -> nhảy thẳng tới đúng tab khóa học đó
-chrome.notifications.onClicked.addListener((notificationId) => {
+// Khi người dùng bấm vào thông báo hoặc nút "Mở trang khóa học" -> nhảy thẳng tới đúng trang khóa học đó
+function focusTabFromNotification(notificationId: string): void {
   const match = notificationId.match(/^toi-luot-tab-(\d+)-/);
   if (!match) return;
 
@@ -335,6 +343,14 @@ chrome.notifications.onClicked.addListener((notificationId) => {
     }
     chrome.notifications.clear(notificationId);
   })();
+}
+
+chrome.notifications.onClicked.addListener((notificationId) => {
+  focusTabFromNotification(notificationId);
+});
+
+chrome.notifications.onButtonClicked.addListener((notificationId) => {
+  focusTabFromNotification(notificationId);
 });
 
 // Đồng bộ lại chế độ chống Sleep khi trình duyệt khởi động lại Service Worker
