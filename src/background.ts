@@ -1,4 +1,9 @@
-import { formatLongEta, formatPosition, recordSampleAndComputeEta } from "./eta";
+import {
+  formatLongEta,
+  formatPosition,
+  formatPositionWithEta,
+  recordSampleAndComputeEta,
+} from "./eta";
 import {
   DEFAULT_SETTINGS,
   type ExtensionMessage,
@@ -11,11 +16,16 @@ import {
 const SESSION_TABS_KEY = "toiLuotTabStates";
 const LOCAL_SETTINGS_KEY = "toiLuotSettings";
 
-/** Rút gọn số thứ tự để vừa giới hạn 4 ký tự trên Icon Extension (vd: 39197 -> "39k") */
+/**
+ * Rút gọn số thứ tự để vừa giới hạn cứng ~4 ký tự trên ô Badge của Icon Chromium:
+ * - < 1.000: "#827"
+ * - 1.000..9.999: "8.5k"
+ * - >= 10.000: "39k"
+ */
 function formatBadgeNumber(pos: number): string {
   if (pos >= 10_000) return `${Math.round(pos / 1000)}k`;
   if (pos >= 1_000) return `${(pos / 1000).toFixed(1)}k`;
-  return String(pos);
+  return `#${pos}`;
 }
 
 async function getSettings(): Promise<UserSettings> {
@@ -118,26 +128,33 @@ async function syncPowerAndTabs(): Promise<TabQueueState[]> {
       } catch {
         // Ignore if tab cannot be updated
       }
-
-      // Hiển thị vị trí rút gọn ngay trên icon tiện ích
-      const isNear =
-        settings.earlyAlertThreshold > 0 &&
-        state.currentPosition <= settings.earlyAlertThreshold;
-      await chrome.action.setBadgeText({
-        tabId: state.tabId,
-        text: formatBadgeNumber(state.currentPosition),
-      });
-      await chrome.action.setBadgeBackgroundColor({
-        tabId: state.tabId,
-        color: isNear ? "#f59e0b" : "#0ea5e9",
-      });
-    } else {
-      await chrome.action.setBadgeText({ tabId: state.tabId, text: "" });
     }
   }
 
   if (changed) {
     await saveTabStateMap(map);
+  }
+
+  // Hiển thị Badge & Tooltip TOÀN CỤC (Global - không truyền tabId) để chuyển sang bất kỳ tab nào vẫn thấy!
+  if (activeQueuedTabs.length > 0) {
+    // Nếu mở nhiều tab chờ cùng lúc, ưu tiên hiển thị tab gần tới lượt nhất
+    const primary = [...activeQueuedTabs].sort(
+      (a, b) => (a.currentPosition ?? Infinity) - (b.currentPosition ?? Infinity)
+    )[0];
+    const pos = primary.currentPosition!;
+    const isNear =
+      settings.earlyAlertThreshold > 0 && pos <= settings.earlyAlertThreshold;
+
+    await chrome.action.setBadgeText({ text: formatBadgeNumber(pos) });
+    await chrome.action.setBadgeBackgroundColor({
+      color: isNear ? "#f59e0b" : "#0ea5e9",
+    });
+    await chrome.action.setTitle({
+      title: formatPositionWithEta(pos, primary.etaSeconds),
+    });
+  } else {
+    await chrome.action.setBadgeText({ text: "" });
+    await chrome.action.setTitle({ title: "Tới Lượt — Theo dõi hàng chờ" });
   }
 
   // Tầng 2: Ngăn hệ điều hành tự Sleep khi có ít nhất 1 tab đang xếp hàng

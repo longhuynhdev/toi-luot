@@ -1,4 +1,4 @@
-import { formatLongEta, formatPosition, formatShortEta } from "./eta";
+import { formatLongEta, formatPosition, formatPositionWithEta } from "./eta";
 import type { ExtensionMessage, QueueUpdateResponse } from "./types";
 
 /**
@@ -75,7 +75,7 @@ function updateTabTitle(position: number | null, etaSeconds: number | null): voi
 
   const nextTitle =
     position !== null
-      ? `[#${formatPosition(position)} | ${formatShortEta(etaSeconds)}] ${basePageTitle}`
+      ? `[${formatPositionWithEta(position, etaSeconds)}] ${basePageTitle}`
       : basePageTitle;
 
   if (document.title !== nextTitle) {

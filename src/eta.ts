@@ -2,8 +2,8 @@ import type { QueueSample } from "./types";
 
 /** Cửa sổ trượt 5 phút để tính tốc độ hàng chờ sát với thời điểm hiện tại nhất */
 const ROLLING_WINDOW_MS = 5 * 60 * 1000;
-/** Cần tối thiểu 8 giây chênh lệch giữa 2 lần nhảy số để ước lượng không bị nhiễu */
-const MIN_ELAPSED_MS = 8 * 1000;
+/** Cần tối thiểu 3 giây chênh lệch giữa 2 lần nhảy số để ước lượng không bị nhiễu */
+const MIN_ELAPSED_MS = 3 * 1000;
 /** Giữ tối đa 25 mẫu gần nhất cho mỗi tab */
 const MAX_SAMPLES = 25;
 
@@ -65,17 +65,32 @@ export function formatPosition(pos: number): string {
   return pos.toLocaleString("vi-VN");
 }
 
-/** Định dạng ETA ngắn gọn để gắn lên tiêu đề Tab: "~42p", "~1g15p", "<1p" */
-export function formatShortEta(etaSeconds: number | null): string {
-  if (etaSeconds === null) return "đang tính...";
-  if (etaSeconds < 60) return "<1p";
+/** Định dạng thời gian còn lại ngắn gọn: "Còn ~21 phút", "Còn ~1g15p", "Còn <1 phút" */
+export function formatShortEta(etaSeconds: number | null): string | null {
+  if (etaSeconds === null) return null;
+  if (etaSeconds < 60) return "Còn <1 phút";
 
   const totalMinutes = Math.ceil(etaSeconds / 60);
-  if (totalMinutes < 60) return `~${totalMinutes}p`;
+  if (totalMinutes < 60) return `Còn ~${totalMinutes} phút`;
 
   const hours = Math.floor(totalMinutes / 60);
   const mins = totalMinutes % 60;
-  return mins > 0 ? `~${hours}g${mins}p` : `~${hours}g`;
+  return mins > 0 ? `Còn ~${hours}g${mins}p` : `Còn ~${hours} giờ`;
+}
+
+/**
+ * Chuỗi trạng thái gọn theo đúng mẫu:
+ * - Chưa có ETA: "#827"
+ * - Đã có ETA:   "#827 - Còn ~5 phút"
+ */
+export function formatPositionWithEta(
+  position: number,
+  etaSeconds: number | null
+): string {
+  const shortEta = formatShortEta(etaSeconds);
+  return shortEta
+    ? `#${formatPosition(position)} - ${shortEta}`
+    : `#${formatPosition(position)}`;
 }
 
 /** Định dạng ETA đầy đủ: "Còn khoảng 42 phút", "Còn khoảng 1 giờ 15 phút" */
