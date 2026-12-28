@@ -143,7 +143,7 @@ async function buildOnce(): Promise<void> {
   ensureIcons(join(PUBLIC_DIR, "icons"));
 
   // 1. Biên dịch từng file TypeScript thành file JS độc lập (IIFE an toàn cho mọi môi trường Chrome Extension)
-  const entrypoints = ["content.ts", "background.ts", "popup.ts", "offscreen.ts"];
+  const entrypoints = ["content.ts", "background.ts", "popup.ts", "offscreen.ts", "alert.ts"];
   for (const file of entrypoints) {
     const result = await Bun.build({
       entrypoints: [join(SRC_DIR, file)],
@@ -162,7 +162,7 @@ async function buildOnce(): Promise<void> {
   }
 
   // 2. Copy các file tĩnh (HTML, CSS, Icons) sang dist/
-  for (const asset of ["popup.html", "popup.css", "offscreen.html"]) {
+  for (const asset of ["popup.html", "popup.css", "offscreen.html", "alert.html", "alert.css"]) {
     copyFileSync(join(PUBLIC_DIR, asset), join(DIST_DIR, asset));
   }
 

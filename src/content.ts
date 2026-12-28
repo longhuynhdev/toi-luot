@@ -23,6 +23,7 @@ const POSITION_REGEXES = [
 const CLEAR_CONFIRM_DELAY_MS = 2500;
 const HEARTBEAT_INTERVAL_MS = 25_000;
 const WIDGET_HOST_ID = "toi-luot-widget-host";
+const TOAST_HOST_ID = "toi-luot-toast-host";
 
 let basePageTitle = stripTitlePrefix(document.title) || "Bình dân học vụ số";
 let lastReportedPosition: number | null = null;
@@ -32,6 +33,7 @@ let isInWaitingRoom = false;
 
 let debounceTimer: number | null = null;
 let clearConfirmTimer: number | null = null;
+let toastDismissTimer: number | null = null;
 let keepAlivePort: chrome.runtime.Port | null = null;
 let heartbeatTimer: number | null = null;
 
@@ -93,6 +95,7 @@ function renderFloatingWidget(
 
   if (position === null) {
     host?.remove();
+    syncToastBottomOffset();
     return;
   }
 
@@ -163,6 +166,165 @@ function renderFloatingWidget(
     const speedText =
       speedPerMinute !== null ? ` - ~${formatPosition(speedPerMinute)} lượt/phút` : "";
     subEl.textContent = `${formatLongEta(etaSeconds)}${speedText}`;
+  }
+
+  syncToastBottomOffset();
+}
+
+/** Tính khoảng cách bottom để Toast luôn nằm gọn ngay phía trên khung trạng thái góc dưới phải */
+function computeToastBottomPx(): number {
+  const widgetHost = document.getElementById(WIDGET_HOST_ID);
+  const pill = widgetHost?.shadowRoot?.querySelector(".pill");
+  if (!pill) return 16;
+
+  const height = Math.ceil(pill.getBoundingClientRect().height);
+  return 16 + (height > 0 ? height : 56) + 10;
+}
+
+function syncToastBottomOffset(): void {
+  const toastHost = document.getElementById(TOAST_HOST_ID);
+  const toastEl = toastHost?.shadowRoot?.querySelector(".toast") as HTMLElement | null;
+  if (!toastEl) return;
+  toastEl.style.bottom = `${computeToastBottomPx()}px`;
+}
+
+/** Hiển thị banner thông báo nổi ngay góc dưới bên phải (phía trên khung vị trí hàng chờ) */
+function showInPageToast(
+  kind: "early" | "ready" | "test",
+  title: string,
+  message: string
+): void {
+  if (!document.body) return;
+
+  if (toastDismissTimer !== null) {
+    clearTimeout(toastDismissTimer);
+    toastDismissTimer = null;
+  }
+
+  let host = document.getElementById(TOAST_HOST_ID);
+  if (host) {
+    host.remove();
+  }
+
+  const accentMap = {
+    early: { bar: "#f59e0b", bg: "#fffbeb", border: "#fde68a", badge: "#b45309" },
+    ready: { bar: "#16a34a", bg: "#f0fdf4", border: "#bbf7d0", badge: "#15803d" },
+    test: { bar: "#0284c7", bg: "#f0f9ff", border: "#bae6fd", badge: "#0369a1" },
+  }[kind];
+
+  const bottomPx = computeToastBottomPx();
+
+  host = document.createElement("div");
+  host.id = TOAST_HOST_ID;
+  const shadow = host.attachShadow({ mode: "open" });
+
+  shadow.innerHTML = `
+    <style>
+      @keyframes tl-slide-in {
+        from {
+          opacity: 0;
+          transform: translateY(10px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      .toast {
+        position: fixed;
+        bottom: ${bottomPx}px;
+        right: 16px;
+        z-index: 2147483647;
+        width: min(360px, calc(100vw - 32px));
+        background: #ffffff;
+        color: #0f172a;
+        border: 1px solid ${accentMap.border};
+        border-left: 5px solid ${accentMap.bar};
+        border-radius: 12px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        padding: 13px 13px 13px 15px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        animation: tl-slide-in 0.22s ease-out;
+        transition: bottom 0.2s ease;
+      }
+      .body {
+        flex: 1;
+        min-width: 0;
+      }
+      .brand {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: ${accentMap.badge};
+        margin-bottom: 3px;
+      }
+      .title {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.35;
+        margin-bottom: 3px;
+      }
+      .msg {
+        font-size: 12.5px;
+        color: #475569;
+        line-height: 1.45;
+      }
+      .close-btn {
+        flex-shrink: 0;
+        width: 26px;
+        height: 26px;
+        border: none;
+        border-radius: 7px;
+        background: ${accentMap.bg};
+        color: #475569;
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .close-btn:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+      }
+    </style>
+    <div class="toast" role="alert" aria-live="assertive">
+      <div class="body">
+        <div class="brand">Tới Lượt</div>
+        <div class="title" id="tl-toast-title"></div>
+        <div class="msg" id="tl-toast-msg"></div>
+      </div>
+      <button type="button" class="close-btn" id="tl-toast-close" aria-label="Đóng thông báo">×</button>
+    </div>
+  `;
+
+  const titleEl = shadow.getElementById("tl-toast-title");
+  const msgEl = shadow.getElementById("tl-toast-msg");
+  const closeBtn = shadow.getElementById("tl-toast-close");
+
+  if (titleEl) titleEl.textContent = title;
+  if (msgEl) msgEl.textContent = message;
+
+  const dismiss = () => {
+    if (toastDismissTimer !== null) {
+      clearTimeout(toastDismissTimer);
+      toastDismissTimer = null;
+    }
+    host?.remove();
+  };
+
+  closeBtn?.addEventListener("click", dismiss);
+  document.body.appendChild(host);
+
+  // Thông báo báo sớm / test tự ẩn sau 10s; thông báo "Tới lượt rồi" giữ nguyên cho tới khi đóng
+  if (kind !== "ready") {
+    toastDismissTimer = window.setTimeout(dismiss, 10_000);
   }
 }
 
@@ -301,19 +463,39 @@ function scheduleEvaluation(): void {
   }, 250);
 }
 
+function isInternalHostNode(node: Node | null): boolean {
+  return (
+    node instanceof Element &&
+    (node.id === WIDGET_HOST_ID || node.id === TOAST_HOST_ID)
+  );
+}
+
 /** Khởi động Content Script */
 function bootstrap(): void {
+  chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendResponse) => {
+    if (message.type === "SHOW_PAGE_TOAST") {
+      showInPageToast(message.kind, message.title, message.message);
+      sendResponse({ ok: true });
+      return false;
+    }
+    return false;
+  });
+
   void evaluateDomState();
 
   // Lưu ý quan trọng: Chỉ observe document.body (KHÔNG observe documentElement/<head>)
   // để việc gán document.title không tự kích hoạt lại MutationObserver gây treo tab!
   if (document.body) {
     const observer = new MutationObserver((mutations) => {
-      const onlyInternalWidget = mutations.every((m) => {
-        const node = m.target as Node | null;
-        return node instanceof Element && node.id === WIDGET_HOST_ID;
+      const onlyInternal = mutations.every((m) => {
+        if (isInternalHostNode(m.target)) return true;
+        if (m.type === "childList") {
+          const nodes = [...Array.from(m.addedNodes), ...Array.from(m.removedNodes)];
+          return nodes.length > 0 && nodes.every((n) => isInternalHostNode(n));
+        }
+        return false;
       });
-      if (onlyInternalWidget) return;
+      if (onlyInternal) return;
       scheduleEvaluation();
     });
 

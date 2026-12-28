@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<title>Xem trước Banner & Screenshot — Tới Lượt</title>
+<style>
+  body {
+    margin: 0;
+    padding: 32px;
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  h1 { margin: 0 0 8px; font-size: 26px; }
+  p { margin: 0 0 28px; color: #94a3b8; }
+  .grid { display: flex; flex-direction: column; gap: 28px; max-width: 1440px; }
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  h2 { margin: 0; font-size: 17px; }
+  code {
+    background: #0f172a;
+    color: #38bdf8;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+</style>
+</head>
+<body>
+  <h1>Bộ ảnh Chrome Web Store — Tới Lượt (2 Promo + 2 Screenshot)</h1>
+  <p>Sửa nội dung tại <code>store-assets/config.ts</code> rồi chạy <code>bun run store:assets</code> để cập nhật.</p>
+  <div class="grid">
+      <section class="card">
+        <div class="meta">
+          <h2>Small Promo Tile (440×280)</h2>
+          <code>store-assets/out/promo-small-440x280.png (440×280)</code>
+        </div>
+        <img src="out/promo-small-440x280.png" alt="Small Promo Tile (440×280)" />
+      </section>
+
+      <section class="card">
+        <div class="meta">
+          <h2>Marquee Promo Tile (1400×560)</h2>
+          <code>store-assets/out/promo-marquee-1400x560.png (1400×560)</code>
+        </div>
+        <img src="out/promo-marquee-1400x560.png" alt="Marquee Promo Tile (1400×560)" />
+      </section>
+
+      <section class="card">
+        <div class="meta">
+          <h2>Screenshot 1 — Theo dõi vị trí hiện tại & giữ tab và máy thức (1280×800)</h2>
+          <code>store-assets/out/screenshot-1-overview-1280x800.png (1280×800)</code>
+        </div>
+        <img src="out/screenshot-1-overview-1280x800.png" alt="Screenshot 1 — Theo dõi vị trí hiện tại & giữ tab và máy thức (1280×800)" />
+      </section>
+
+      <section class="card">
+        <div class="meta">
+          <h2>Screenshot 2 — Mở tab khác làm việc, nhận thông báo vào học được (1280×800)</h2>
+          <code>store-assets/out/screenshot-2-work-other-tab-1280x800.png (1280×800)</code>
+        </div>
+        <img src="out/screenshot-2-work-other-tab-1280x800.png" alt="Screenshot 2 — Mở tab khác làm việc, nhận thông báo vào học được (1280×800)" />
+      </section></div>
+</body>
+</html>

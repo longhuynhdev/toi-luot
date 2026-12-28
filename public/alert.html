@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thông báo — Tới Lượt</title>
+    <link rel="stylesheet" href="alert.css" />
+  </head>
+  <body>
+    <div id="alert-card" class="alert-card kind-ready">
+      <div class="accent-bar"></div>
+      <div class="alert-body">
+        <div class="alert-header">
+          <img src="icons/icon48.png" alt="Tới Lượt" class="alert-icon" />
+          <div class="alert-meta">
+            <span class="alert-brand">Tới Lượt</span>
+            <h1 id="alert-title" class="alert-title">Thông báo</h1>
+          </div>
+        </div>
+
+        <p id="alert-message" class="alert-message"></p>
+
+        <div class="alert-actions">
+          <button type="button" id="btn-primary" class="btn-primary">
+            Mở trang khóa học
+          </button>
+          <button type="button" id="btn-close" class="btn-ghost">
+            Đóng
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="alert.js"></script>
+  </body>
+</html>

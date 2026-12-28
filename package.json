@@ -9,7 +9,8 @@
     "watch": "bun run scripts/build.ts --dev --watch",
     "build": "bun run scripts/build.ts",
     "typecheck": "tsc --noEmit",
-    "mock": "bun run scripts/mock-server.ts"
+    "mock": "bun run scripts/mock-server.ts",
+    "store:assets": "bun run scripts/generate-store-assets.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",
