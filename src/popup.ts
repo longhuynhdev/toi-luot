@@ -38,9 +38,34 @@ function renderActiveTabs(tabs: TabQueueState[]): void {
     const card = document.createElement("div");
     card.className = "queue-card";
 
+    const headerRow = document.createElement("div");
+    headerRow.className = "queue-header";
+
+    const titleWrap = document.createElement("div");
+    titleWrap.className = "queue-title-wrap";
+
+    const liveDot = document.createElement("span");
+    liveDot.className = "live-dot";
+
     const posEl = document.createElement("div");
     posEl.className = "queue-pos";
-    posEl.textContent = `Vị trí hiện tại #${formatPosition(pos)}`;
+    posEl.textContent = "Vị trí hiện tại ";
+    const posNum = document.createElement("span");
+    posNum.className = "queue-pos-num";
+    posNum.textContent = `#${formatPosition(pos)}`;
+    posEl.appendChild(posNum);
+
+    titleWrap.append(liveDot, posEl);
+
+    const focusBtn = document.createElement("button");
+    focusBtn.type = "button";
+    focusBtn.className = "btn-focus-tab";
+    focusBtn.textContent = "Đi tới khóa học →";
+    focusBtn.addEventListener("click", () => {
+      void chrome.tabs.update(tab.tabId, { active: true });
+    });
+
+    headerRow.append(titleWrap, focusBtn);
 
     const track = document.createElement("div");
     track.className = "progress-track";
@@ -57,15 +82,7 @@ function renderActiveTabs(tabs: TabQueueState[]): void {
         : "";
     metaEl.textContent = `${formatLongEta(tab.etaSeconds)}${speedPart}`;
 
-    const focusBtn = document.createElement("button");
-    focusBtn.type = "button";
-    focusBtn.className = "btn-focus-tab";
-    focusBtn.textContent = "Đi tới khóa học →";
-    focusBtn.addEventListener("click", () => {
-      void chrome.tabs.update(tab.tabId, { active: true });
-    });
-
-    card.append(posEl, track, metaEl, focusBtn);
+    card.append(headerRow, track, metaEl);
     queueListEl.appendChild(card);
   }
 }

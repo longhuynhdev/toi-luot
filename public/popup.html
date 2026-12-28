@@ -10,7 +10,7 @@
     <header class="header">
       <div class="brand">
         <img src="icons/icon48.png" alt="Tới Lượt" class="brand-icon" />
-        <div>
+        <div class="brand-text">
           <h1>Tới Lượt</h1>
           <p class="subtitle">Thông báo khi vào được binhdanhocvuso</p>
         </div>
@@ -20,42 +20,90 @@
     <main>
       <section id="queue-list" class="section"></section>
 
-      <section class="section settings-card">
-        <h2>Cài đặt</h2>
+      <section class="settings-group">
+        <h2 class="section-heading">Cài đặt</h2>
 
-        <label class="row">
-          <span>🔊 Âm thanh chuông báo</span>
-          <input type="checkbox" id="sound-enabled" />
-        </label>
+        <div class="settings-card">
+          <!-- Hàng 1: Âm thanh chuông báo -->
+          <label class="setting-item setting-item-inline" for="sound-enabled">
+            <div class="setting-label">
+              <span class="setting-icon icon-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+              </span>
+              <span class="setting-title">Âm thanh chuông báo</span>
+            </div>
 
-        <label class="row">
-          <span>⏰ Báo sớm khi còn</span>
-          <select id="early-threshold">
-            <option value="0">Tắt báo sớm</option>
-            <option value="50">≤ 50 lượt</option>
-            <option value="150">≤ 150 lượt (Khuyên dùng)</option>
-            <option value="300">≤ 300 lượt</option>
-            <option value="500">≤ 500 lượt</option>
-          </select>
-        </label>
+            <span class="switch">
+              <input type="checkbox" id="sound-enabled" />
+              <span class="switch-track"></span>
+            </span>
+          </label>
 
-        <label class="field-stack">
-          <span>⚡ Giữ máy không tự tắt (Sleep)</span>
-          <select id="keep-awake-mode">
-            <option value="system" selected>Giữ máy &amp; mạng thức (màn hình vẫn có thể tắt)</option>
-            <option value="display">Giữ sáng cả màn hình máy tính</option>
-            <option value="off">Chỉ giữ RAM tab Chrome</option>
-          </select>
-        </label>
+          <!-- Hàng 2: Báo sớm khi còn -->
+          <div class="setting-item setting-item-stacked">
+            <label class="setting-label" for="early-threshold">
+              <span class="setting-icon icon-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="13" r="8"></circle>
+                  <path d="M12 9v4l2.5 1.5"></path>
+                  <path d="M5 3 2 6"></path>
+                  <path d="m22 6-3-3"></path>
+                </svg>
+              </span>
+              <span class="setting-title">Báo sớm khi còn</span>
+            </label>
 
-        <button type="button" id="btn-test-alert" class="btn-secondary">
-          🔔 Nghe thử chuông &amp; thông báo
-        </button>
+            <select id="early-threshold" class="select-control">
+              <option value="0">Tắt báo sớm</option>
+              <option value="50">≤ 50 lượt</option>
+              <option value="150">≤ 150 lượt (Khuyên dùng)</option>
+              <option value="300">≤ 300 lượt</option>
+              <option value="500">≤ 500 lượt</option>
+            </select>
+          </div>
+
+          <!-- Hàng 3: Giữ máy không tự tắt (Sleep) -->
+          <div class="setting-item setting-item-stacked">
+            <label class="setting-label" for="keep-awake-mode">
+              <span class="setting-icon icon-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path>
+                </svg>
+              </span>
+              <span class="setting-title">Giữ máy không tự tắt (Sleep)</span>
+            </label>
+
+            <select id="keep-awake-mode" class="select-control">
+              <option value="system" selected>Giữ máy &amp; mạng thức (màn hình vẫn có thể tắt)</option>
+              <option value="display">Giữ sáng cả màn hình máy tính</option>
+              <option value="off">Chỉ giữ RAM tab Chrome</option>
+            </select>
+          </div>
+
+          <!-- Hàng 4: Nút thử chuông -->
+          <div class="setting-actions">
+            <button type="button" id="btn-test-alert" class="btn-secondary">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+              </svg>
+              <span>Nghe thử chuông &amp; thông báo</span>
+            </button>
+          </div>
+        </div>
       </section>
     </main>
 
     <footer class="footer">
-      Tiện ích không can thiệp bài học hay đọc thông tin VNeID
+      <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <path d="m9 12 2 2 4-4"></path>
+      </svg>
+      <span>Tiện ích không can thiệp bài học hay đọc thông tin VNeID</span>
     </footer>
 
     <script src="popup.js"></script>
